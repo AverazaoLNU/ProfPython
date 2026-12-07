@@ -5,12 +5,32 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bank-manager"
 version = "0.1.0"
-description = "Bank accounts accounting system - Professional Python laboratory project"
+description = "Bank accounts accounting system - Professional Python laboratory project (variant 4)"
+readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Liubomyr Pylypchuk" }]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+    "mypy>=1.10",
+]
 
 [project.scripts]
 bank-manager = "bank_manager.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = ["-ra"]
+
+[tool.mypy]
+strict = true
+mypy_path = "src"
