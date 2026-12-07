@@ -36,12 +36,14 @@ def parse_amount(value: str | float | Decimal) -> Decimal:
         raise InvalidAmountError("Amount must be a finite number.")
     if amount <= 0:
         raise InvalidAmountError("Amount must be greater than zero.")
-    if amount != amount.quantize(CENT):
-        raise InvalidAmountError("Amount must have at most two decimal places.")
+    # The limit is checked before quantize(): quantize() fails on huge
+    # values such as 1e400 with decimal.InvalidOperation.
     if amount > MAX_OPERATION_AMOUNT:
         raise InvalidAmountError(
             f"Amount must not exceed {MAX_OPERATION_AMOUNT}."
         )
+    if amount != amount.quantize(CENT):
+        raise InvalidAmountError("Amount must have at most two decimal places.")
     return amount.quantize(CENT)
 
 
