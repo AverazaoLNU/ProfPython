@@ -18,6 +18,7 @@ from stream_processor.analytics import (
     until_first_rejection,
 )
 from stream_processor.batches import batch_summaries, batched, batched_by_weight
+from stream_processor.experiment import process_eager, process_lazy, run_size
 from stream_processor.export import export_operations
 from stream_processor.filters import (
     InvalidRecordError,
@@ -28,6 +29,7 @@ from stream_processor.filters import (
     to_record,
     validate_rows,
 )
+from stream_processor.generate import generate_operations_file
 from stream_processor.iterators import (
     LineIterator,
     OperationsFile,
@@ -307,7 +309,7 @@ def test_build_records_from_directory(tmp_path: Path) -> None:
     assert len(list(build_records(tmp_path))) == 2
 
 
-# ---------- export ----------
+# ---------- export, generation, experiment ----------
 
 
 def test_export(csv_file: Path, tmp_path: Path) -> None:
@@ -316,3 +318,14 @@ def test_export(csv_file: Path, tmp_path: Path) -> None:
     lines = out.read_text(encoding="utf-8").splitlines()
     assert lines[0].split(",") == list(AppliedOperation._fields)
 
+
+def test_generate_and_eager_equals_lazy(tmp_path: Path) -> None:
+    path = generate_operations_file(tmp_path / "gen.csv", 2_000, invalid_every=50)
+    assert len(path.read_text(encoding="utf-8").splitlines()) == 2_001
+    eager = process_eager(path)
+    lazy = process_lazy(path)
+    assert eager == lazy
+    assert eager.operations == 2_000 - 2_000 // 50
+    row = run_size(path, 2_000)
+    assert row.same_result
+    assert row.lazy_peak < row.eager_peak

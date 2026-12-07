@@ -116,6 +116,36 @@ Sections: `structures`, `search`, `grouping`, `aggregation`, `functions`.
 | grouping by type | `defaultdict` | O(n) |
 | sorting by balance | `sorted` | O(n log n) |
 
+## Laboratory work 3: stream processor
+
+Package `stream_processor` processes a CSV stream of bank operations
+(`account_number,client,balance,operation,amount`) lazily, record by record:
+
+```
+CSV file(s) -> read_lines() -> clean_lines() -> parse_csv_rows()
+            -> validate_rows() -> normalize_clients() -> filter (client / balance)
+            -> apply_operations() -> batch_summaries() / aggregate() -> report
+```
+
+- streaming validation of account numbers, balances and amounts (invalid rows counted);
+- deposits and withdrawals applied one by one, a negative balance is never allowed;
+- search by account number with early termination, first N matching accounts;
+- streaming total funds, fixed-size and dynamic batches, export to a new CSV;
+- custom iterable/iterator, recursive generator over folders, `yield from`,
+  `itertools` (`islice`, `chain`, `count`, `accumulate`, `pairwise`, `groupby`,
+  `takewhile`);
+- eager vs lazy experiment: time, peak memory, time to first result.
+
+```bash
+python -m stream_processor.main                          # demo on data/input.csv
+python -m stream_processor.main --input data/branches    # several files (chain)
+python -m stream_processor.main --client melnyk --first 10
+python -m stream_processor.main --export output/applied.csv
+python -m stream_processor.main --generate 100000 --input data/generated/ops.csv
+python -m stream_processor.main --experiment             # takes about 1-2 minutes
+# or the console command: stream-processor
+```
+
 ## Tests and checks
 
 ```bash
@@ -141,20 +171,39 @@ ProfPython/
 │   │   ├── services.py     # business logic
 │   │   ├── cli.py          # console input/output and menu
 │   │   └── main.py         # application entry point
-│   └── data_processor/     # laboratory work 2
-│       ├── data.py         # account records, account types
-│       ├── decorators.py   # measure_time, record_operation
-│       ├── processors.py   # search, index, grouping, filtering, sorting
-│       ├── analytics.py    # aggregation, statistics, export, pipeline
-│       ├── benchmark.py    # list vs dict vs set search
+│   ├── data_processor/     # laboratory work 2
+│   │   ├── data.py         # account records, account types
+│   │   ├── decorators.py   # measure_time, record_operation
+│   │   ├── processors.py   # search, index, grouping, filtering, sorting
+│   │   ├── analytics.py    # aggregation, statistics, export, pipeline
+│   │   ├── benchmark.py    # list vs dict vs set search
+│   │   └── main.py         # entry point
+│   └── stream_processor/   # laboratory work 3
+│       ├── models.py       # OperationRecord, AppliedOperation, BatchSummary
+│       ├── readers.py      # streaming readers, recursive file search, chain
+│       ├── parsers.py      # CSV parsing
+│       ├── filters.py      # validation, filtering, search
+│       ├── transformations.py  # normalization, applying operations
+│       ├── batches.py      # fixed and dynamic batches
+│       ├── analytics.py    # streaming aggregation, itertools helpers
+│       ├── iterators.py    # custom iterable/iterator, infinite generators
+│       ├── pipeline.py     # building the lazy pipeline
+│       ├── export.py       # streaming CSV export
+│       ├── generate.py     # large test data sets
+│       ├── experiment.py   # eager vs lazy experiment
 │       └── main.py         # entry point
+├── data/
+│   ├── input.csv           # sample operations (lab 3)
+│   └── branches/           # several CSV files in sub-folders
 ├── tests/
 │   ├── test_services.py    # tests of bank_manager (lab 1)
-│   └── test_data_processor.py  # tests of data_processor (lab 2)
+│   ├── test_data_processor.py  # tests of data_processor (lab 2)
+│   └── test_stream_processor.py  # tests of stream_processor (lab 3)
 └── reports/
     ├── Lab_01_report.docx  # laboratory work 1 report
     ├── Lab_01_screenshots/
-    └── Lab_02_report.docx  # laboratory work 2 report
+    ├── Lab_02_report.docx  # laboratory work 2 report
+    └── Lab_03_report.docx  # laboratory work 3 report
 ```
 
 ## Author
