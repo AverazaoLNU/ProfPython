@@ -82,6 +82,40 @@ Withdraw 5 000.00 rejected: Insufficient funds on UA00000002: balance 350.00, re
 Total funds on all accounts: 63 350.75 UAH
 ```
 
+## Laboratory work 2: data processor
+
+Package `data_processor` analyses structured bank account data
+(number, client, balance, account type):
+
+- search by account number: linear search in a `list` and a dict-index;
+- grouping by account type (`defaultdict`) and nested grouping by balance tier;
+- total funds, average balance, account with the largest balance;
+- filtering by minimum balance (closure) and by any fields (`**kwargs`);
+- sorting by balance (`lambda` key), `Counter` statistics by type;
+- `deque` history of the last operations (parametrized decorator);
+- summary export to JSON, pipeline processing, benchmark list vs dict.
+
+```bash
+python -m data_processor.main                        # full demo
+python -m data_processor.main --section grouping     # one part only
+python -m data_processor.main --benchmark            # list vs dict search
+python -m data_processor.main --export summary.json  # save summary
+# or the console command: data-processor
+```
+
+Sections: `structures`, `search`, `grouping`, `aggregation`, `functions`.
+
+### Complexity of the main operations
+
+| Operation | Structure | Complexity |
+| --- | --- | --- |
+| search by number | `list` (`find_account_linear`) | O(n) |
+| building the index | dict comprehension | O(n) |
+| search by number | `dict` (`index.get`) | O(1) average |
+| membership test | `set` | O(1) average |
+| grouping by type | `defaultdict` | O(n) |
+| sorting by balance | `sorted` | O(n log n) |
+
 ## Tests and checks
 
 ```bash
@@ -98,20 +132,30 @@ ProfPython/
 ├── README.md
 ├── .gitignore
 ├── src/
-│   └── bank_manager/
-│       ├── __init__.py     # package marker, version
-│       ├── __main__.py     # `python -m bank_manager`
-│       ├── config.py       # configuration constants
-│       ├── exceptions.py   # custom exceptions
-│       ├── models.py       # data models (Account, BalanceStatistics)
-│       ├── services.py     # business logic
-│       ├── cli.py          # console input/output and menu
-│       └── main.py         # application entry point
+│   ├── bank_manager/       # laboratory work 1
+│   │   ├── __init__.py     # package marker, version
+│   │   ├── __main__.py     # `python -m bank_manager`
+│   │   ├── config.py       # configuration constants
+│   │   ├── exceptions.py   # custom exceptions
+│   │   ├── models.py       # data models (Account, BalanceStatistics)
+│   │   ├── services.py     # business logic
+│   │   ├── cli.py          # console input/output and menu
+│   │   └── main.py         # application entry point
+│   └── data_processor/     # laboratory work 2
+│       ├── data.py         # account records, account types
+│       ├── decorators.py   # measure_time, record_operation
+│       ├── processors.py   # search, index, grouping, filtering, sorting
+│       ├── analytics.py    # aggregation, statistics, export, pipeline
+│       ├── benchmark.py    # list vs dict vs set search
+│       └── main.py         # entry point
 ├── tests/
-│   └── test_services.py    # pytest tests of the business logic
+│   ├── test_services.py    # tests of bank_manager (lab 1)
+│   └── test_data_processor.py  # tests of data_processor (lab 2)
 └── reports/
     ├── Lab_01_report.docx  # laboratory work 1 report
-    └── Lab_01_screenshots/ # screenshots used in the report
+    ├── Lab_01_screenshots/
+    ├── Lab_02_report.docx  # laboratory work 2 report
+    └── Lab_02_screenshots/
 ```
 
 ## Author

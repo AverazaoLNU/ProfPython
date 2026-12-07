@@ -17,6 +17,7 @@ from data_processor.analytics import (
     run_pipeline,
     totals_by_type,
 )
+from data_processor.benchmark import benchmark_size, format_benchmark
 from data_processor.data import (
     ACCOUNT_TYPES,
     AccountRecord,
@@ -226,3 +227,9 @@ def test_generate_accounts_is_reproducible() -> None:
     assert generate_accounts(50) == generate_accounts(50)
     assert len({a["number"] for a in generate_accounts(500)}) == 500
 
+
+def test_benchmark_row() -> None:
+    row = benchmark_size(200, lookups=20)
+    assert row.size == 200
+    assert row.list_search > 0 and row.dict_search > 0
+    assert "200" in format_benchmark([row])
