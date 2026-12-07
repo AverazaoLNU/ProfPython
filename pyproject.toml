@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bank-manager"
-version = "0.3.0"
+version = "0.4.0"
 description = "Bank accounts accounting system - Professional Python laboratory project (variant 4)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -21,6 +21,7 @@ dev = [
 bank-manager = "bank_manager.main:main"
 data-processor = "data_processor.main:main"
 stream-processor = "stream_processor.main:main"
+bank-domain = "bank_domain.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -36,3 +37,7 @@ addopts = ["-ra"]
 [tool.mypy]
 strict = true
 mypy_path = "src"
+warn_unused_ignores = true
+warn_return_any = true
+# deliberate type errors for the lab 4 experiment
+exclude = ["examples/type_errors\\.py$"]

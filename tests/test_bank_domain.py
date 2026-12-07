@@ -16,6 +16,15 @@ from bank_domain.exceptions import (
     InvalidValueError,
     WithdrawalLimitError,
 )
+from bank_domain.experiments import (
+    CsvStatementProcessor,
+    HardcodedAlertService,
+    InjectedAlertService,
+    StatementProcessor,
+    parse_csv,
+    plain_format,
+    positive_amount,
+)
 from bank_domain.factory import create_account
 from bank_domain.generics import Result, percent_of
 from bank_domain.models import (
@@ -299,3 +308,20 @@ def test_service_unknown_entities(bank: BankService) -> None:
     with pytest.raises(EntityNotFoundError):
         bank.balance("UA00000077")
 
+
+# ---------- experiments ----------
+
+
+def test_di_makes_testing_easy(capsys: pytest.CaptureFixture[str]) -> None:
+    fake = InMemoryNotifier()
+    InjectedAlertService(fake).alert(OWNER, "hi")
+    assert fake.sent == [("Olena Kovalenko", "hi")]
+    HardcodedAlertService().alert(OWNER, "hi")  # can only print
+    assert "hi" in capsys.readouterr().out
+
+
+def test_inheritance_and_composition_give_same_result() -> None:
+    lines = ["UA00000001;deposit;100.00", "UA00000002;withdraw;0"]
+    composed = StatementProcessor(parse_csv, positive_amount, plain_format)
+    assert CsvStatementProcessor().process(lines) == composed.process(lines)
+    assert composed.process(lines) == ["UA00000001 deposit 100.00"]
