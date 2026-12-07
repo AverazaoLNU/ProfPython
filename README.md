@@ -154,8 +154,7 @@ ProfPython/
 └── reports/
     ├── Lab_01_report.docx  # laboratory work 1 report
     ├── Lab_01_screenshots/
-    ├── Lab_02_report.docx  # laboratory work 2 report
-    └── Lab_02_screenshots/
+    └── Lab_02_report.docx  # laboratory work 2 report
 ```
 
 ## Author
