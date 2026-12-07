@@ -1,0 +1,3 @@
+account_number,client,balance,operation,amount
+UA00000015,Lviv Branch Client,12000.00,withdraw,2000.00
+UA00000013,Kyiv Branch Client,5000.00,withdraw,5500.00

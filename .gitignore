@@ -29,3 +29,7 @@ build/
 .DS_Store
 Thumbs.db
 ~$*.docx
+
+# Laboratory work 3: generated large data sets and exports
+data/generated/
+output/
