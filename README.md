@@ -43,6 +43,12 @@ Install the package in editable mode:
 python -m pip install -e .
 ```
 
+Install together with development tools (pytest, ruff, mypy):
+
+```bash
+python -m pip install -e ".[dev]"
+```
+
 ## Run
 
 Interactive menu:
@@ -76,6 +82,14 @@ Withdraw 5 000.00 rejected: Insufficient funds on UA00000002: balance 350.00, re
 Total funds on all accounts: 63 350.75 UAH
 ```
 
+## Tests and checks
+
+```bash
+python -m pytest
+python -m mypy src tests
+python -m ruff check src tests
+```
+
 ## Project structure
 
 ```text
@@ -93,8 +107,11 @@ ProfPython/
 │       ├── services.py     # business logic
 │       ├── cli.py          # console input/output and menu
 │       └── main.py         # application entry point
-├── tests/                  # automated tests (lab 6)
-└── _reports/               # laboratory reports
+├── tests/
+│   └── test_services.py    # pytest tests of the business logic
+└── reports/
+    ├── Lab_01_report.docx  # laboratory work 1 report
+    └── Lab_01_screenshots/ # screenshots used in the report
 ```
 
 ## Author
