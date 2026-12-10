@@ -33,3 +33,7 @@ Thumbs.db
 # Laboratory work 3: generated large data sets and exports
 data/generated/
 output/
+
+# Laboratory work 5: logs and temporary files of the importer
+logs/
+*.tmp

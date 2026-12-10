@@ -4,17 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bank-manager"
-version = "0.4.0"
+version = "0.5.0"
 description = "Bank accounts accounting system - Professional Python laboratory project (variant 4)"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Liubomyr Pylypchuk" }]
+dependencies = [
+    "pyyaml>=6.0",
+]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
     "ruff>=0.5",
     "mypy>=1.10",
+    "types-PyYAML>=6.0",
 ]
 
 [project.scripts]
@@ -22,6 +26,7 @@ bank-manager = "bank_manager.main:main"
 data-processor = "data_processor.main:main"
 stream-processor = "stream_processor.main:main"
 bank-domain = "bank_domain.main:main"
+bank-importer = "reliable_importer.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -41,3 +46,8 @@ warn_unused_ignores = true
 warn_return_any = true
 # deliberate type errors for the lab 4 experiment
 exclude = ["examples/type_errors\\.py$"]
+
+[[tool.mypy.overrides]]
+# PyYAML ships without annotations; types-PyYAML (dev extra) provides them
+module = ["yaml", "yaml.*"]
+ignore_missing_imports = true

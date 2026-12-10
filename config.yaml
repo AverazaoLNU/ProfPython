@@ -1,0 +1,25 @@
+# Laboratory work 5 - configuration of the reliable bank importer (variant 4)
+schema_version: 1
+
+input:
+  path: data/bank_accounts.csv
+  format: auto            # auto | csv | json | jsonl | yaml (auto = by extension)
+
+output:
+  path: output/accounts.json   # .json, .jsonl; add .gz for gzip compression
+  format: auto
+  backup: true                 # keep the previous result as accounts.json.bak
+  errors_path: output/errors.csv
+  summary_path: output/summary.json
+
+processing:
+  skip_invalid: true           # true = tolerant mode, false = strict mode
+  allowed_operations: [deposit, withdraw]
+  max_amount: 1000000.00       # same limit as in laboratory work 1
+  min_balance: 0.00            # balance before and after the operation
+
+logging:
+  level: INFO
+  path: logs/importer.log
+  max_bytes: 1048576           # rotate after 1 MB
+  backup_count: 3
