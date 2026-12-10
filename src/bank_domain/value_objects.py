@@ -1,7 +1,7 @@
 """Immutable value objects: Money and AccountNumber."""
 
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from functools import total_ordering
 from typing import Self
 
@@ -27,14 +27,24 @@ class Money:
 
     def __post_init__(self) -> None:
         # frozen dataclass: fields are set through object.__setattr__
-        object.__setattr__(self, "amount", Decimal(self.amount).quantize(CENT))
+        try:
+            amount = Decimal(self.amount)
+        except (InvalidOperation, TypeError, ValueError) as error:
+            raise InvalidValueError(f"Invalid amount {self.amount!r}.") from error
+        if not amount.is_finite():  # NaN or Infinity (found by lab 6 tests)
+            raise InvalidValueError(f"Amount must be a finite number, got {amount}.")
+        object.__setattr__(self, "amount", amount.quantize(CENT))
         object.__setattr__(self, "currency", self.currency.upper())
         if len(self.currency) != 3 or not self.currency.isalpha():
             raise InvalidValueError(f"Invalid currency code {self.currency!r}.")
 
     @classmethod
     def of(cls, amount: str | int | Decimal, currency: str = DEFAULT_CURRENCY) -> Self:
-        return cls(Decimal(amount), currency)
+        try:
+            value = Decimal(amount)
+        except InvalidOperation as error:
+            raise InvalidValueError(f"Invalid amount {amount!r}.") from error
+        return cls(value, currency)
 
     @classmethod
     def zero(cls, currency: str = DEFAULT_CURRENCY) -> Self:

@@ -1,5 +1,6 @@
 """Application service layer: use cases of the bank built on domain objects."""
 
+import logging
 from collections.abc import Iterable
 from typing import Any
 
@@ -12,6 +13,8 @@ from bank_domain.repositories import Repository
 from bank_domain.value_objects import AccountNumber, Money
 
 LOW_BALANCE = Money.of("1000")
+
+logger = logging.getLogger(__name__)
 
 
 class BankService:
@@ -48,8 +51,12 @@ class BankService:
         owner = self._customers.get(customer_id)
         account = create_account(kind, AccountNumber(number), owner, opening, **options)
         self._accounts.add(account)
-        self._notifier.notify(owner, f"{account.kind} account {account.number} opened")
+        self._notify(owner, f"{account.kind} account {account.number} opened")
         return account
+
+    def get_account(self, number: str) -> Account:
+        """Account by number; EntityNotFoundError if there is none."""
+        return self._get(number)
 
     def find_account(self, number: str) -> Account | None:
         """Variant 4: search an account by number (None if absent)."""
@@ -62,16 +69,16 @@ class BankService:
     def deposit(self, number: str, amount: Money) -> Transaction:
         account = self._get(number)
         transaction = account.deposit(amount, self._clock.now())
-        self._notifier.notify(account.owner, f"+{amount} on {account.number}")
+        self._notify(account.owner, f"+{amount} on {account.number}")
         return transaction
 
     def withdraw(self, number: str, amount: Money) -> list[Transaction]:
         """Variant 4: withdrawal that never makes the balance negative."""
         account = self._get(number)
         transactions = account.withdraw(amount, self._clock.now())
-        self._notifier.notify(account.owner, f"-{amount} from {account.number}")
+        self._notify(account.owner, f"-{amount} from {account.number}")
         if account.balance < self._low_balance:
-            self._notifier.notify(
+            self._notify(
                 account.owner, f"low balance on {account.number}: {account.balance}"
             )
         return transactions
@@ -84,7 +91,9 @@ class BankService:
             return Result(error=str(error))
 
     def transfer(self, source: str, target: str, amount: Money) -> None:
-        """Withdraw first; deposit only if the withdrawal succeeded."""
+        """Both accounts are resolved before any money moves (found by lab 6
+        tests: a missing target used to leave the source already debited)."""
+        self._get(target)
         self.withdraw(source, amount)
         self.deposit(target, amount)
 
@@ -104,9 +113,20 @@ class BankService:
             if isinstance(account, SavingsAccount) and (
                 record := account.add_interest(now)
             ):
-                self._notifier.notify(account.owner, f"interest {record.amount}")
+                self._notify(account.owner, f"interest {record.amount}")
                 added.append(record)
         return added
+
+    def _notify(self, customer: Customer, message: str) -> None:
+        """A notification is secondary to the operation that already happened:
+        if the channel fails, the failure is logged and the operation stands
+        (found by lab 6 tests: an SMS error used to look like a failed withdrawal)."""
+        try:
+            self._notifier.notify(customer, message)
+        except Exception:
+            logger.warning(
+                "Notification to customer %s failed", customer.id, exc_info=True
+            )
 
     def _get(self, number: str) -> Account:
         return self._accounts.get(AccountNumber(number).value)
