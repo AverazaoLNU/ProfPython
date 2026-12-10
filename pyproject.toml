@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bank-manager"
-version = "0.5.0"
+version = "0.6.0"
 description = "Bank accounts accounting system - Professional Python laboratory project (variant 4)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,6 +16,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
+    "pytest-cov>=5.0",
     "ruff>=0.5",
     "mypy>=1.10",
     "types-PyYAML>=6.0",
@@ -36,8 +37,30 @@ line-length = 88
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
-addopts = ["-ra"]
+pythonpath = ["src", "."]
+addopts = ["-ra", "--strict-markers"]
+markers = [
+    "integration: several components together with real files (deselect with -m 'not integration')",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["bank_domain", "reliable_importer"]
+# demo scripts of labs 4-5: run by hand, their output is in the reports
+omit = ["*/bank_domain/main.py", "*/bank_domain/experiments.py", "*/reliable_importer/experiments.py", "*/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 80
+exclude_also = [
+    "if __name__ == .__main__.:",
+    "raise AssertionError\\(.unreachable.\\)",
+    "\\.\\.\\.$",
+]
+
+[tool.coverage.html]
+directory = "htmlcov"
 
 [tool.mypy]
 strict = true

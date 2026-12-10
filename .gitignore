@@ -37,3 +37,6 @@ output/
 # Laboratory work 5: logs and temporary files of the importer
 logs/
 *.tmp
+
+# Laboratory work 6: coverage results (regenerate with scripts/lab6_coverage.py)
+coverage_output/
