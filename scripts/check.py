@@ -10,6 +10,12 @@ import sys
 
 # ruff from the virtual environment if installed there, otherwise from PATH
 RUFF = [sys.executable, "-m", "ruff"] if importlib.util.find_spec("ruff") else ["ruff"]
+# with pytest-cov installed the run also enforces fail_under from pyproject.toml
+COVERAGE = (
+    ["--cov", "--cov-branch", "--cov-report=term"]
+    if importlib.util.find_spec("pytest_cov")
+    else []
+)
 
 STEPS: tuple[tuple[str, list[str]], ...] = (
     ("ruff", [*RUFF, "check", "src", "tests"]),
@@ -25,7 +31,7 @@ STEPS: tuple[tuple[str, list[str]], ...] = (
             "examples/type_errors_fixed.py",
         ],
     ),
-    ("pytest", [sys.executable, "-m", "pytest", "-q"]),
+    ("pytest", [sys.executable, "-m", "pytest", "-q", *COVERAGE]),
 )
 
 

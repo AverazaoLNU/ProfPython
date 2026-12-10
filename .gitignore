@@ -40,3 +40,4 @@ logs/
 
 # Laboratory work 6: coverage results (regenerate with scripts/lab6_coverage.py)
 coverage_output/
+htmlcov_stdlib/

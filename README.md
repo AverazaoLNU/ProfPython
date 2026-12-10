@@ -201,6 +201,32 @@ python -m reliable_importer.experiments     # experiments, about 1 minute
 Exit codes: 0 success, 1 data error, 2 configuration error,
 3 invalid record in strict mode, 70 unexpected error.
 
+## Laboratory work 6: automated testing
+
+The test suite is split into `tests/unit` and `tests/integration`
+(marker `integration`); shared fixtures are in `tests/conftest.py`
+(fixture factory, parameterized fixture, autouse fixture, fixture with
+teardown). Test doubles: `Mock` with `spec`/`create_autospec`, `AsyncMock`
+for the async payment gateway (`bank_domain/gateway.py`), fakes
+(`InMemoryRepository`, `FakeGateway`). Coverage settings (branch coverage,
+`fail_under = 80`) are in `pyproject.toml`.
+
+```bash
+python -m pip install -e ".[dev]"            # pytest, pytest-cov, ...
+python -m pytest                            # all tests
+python -m pytest -m "not integration"       # unit tests only
+python -m pytest --cov --cov-branch --cov-report=term-missing --cov-report=html
+python scripts/lab6_coverage.py             # coverage + experiments -> coverage_output/
+```
+
+Without pytest-cov (no network) `scripts/lab6_coverage.py` falls back to
+`scripts/stdlib_coverage.py`: statement + branch coverage measured with
+`sys.monitoring` from the standard library (Python 3.12+).
+
+Experiments (weak vs strong tests, coverage without assertions, branch
+coverage, mock vs fake, flaky test, `tmp_path` isolation) are in
+`examples/lab6`.
+
 ## Tests and checks
 
 ```bash
@@ -260,6 +286,7 @@ ProfPython/
 │   │   ├── generics.py     # Result[T], constrained TypeVar
 │   │   ├── services.py     # BankService (application layer)
 │   │   ├── container.py    # manual DI container
+│   │   ├── gateway.py      # async payment gateway, AsyncWithdrawalService
 │   │   ├── experiments.py  # DI and inheritance vs composition
 │   │   └── main.py         # demo scenario
 │   └── reliable_importer/  # laboratory work 5
@@ -272,10 +299,14 @@ ProfPython/
 │       ├── validators.py   # ValidationPolicy, parse_record
 │       ├── services.py     # strict/tolerant streaming import, statistics
 │       ├── exporters.py    # JSON/JSON Lines export, atomic output, error CSV
+│       ├── ledger.py       # applying imported records to BankService
 │       ├── experiments.py  # experiments 1-5
 │       └── main.py         # entry point
-├── examples/               # type errors for the lab 4 experiment
-├── scripts/check.py        # ruff + mypy + pytest
+├── examples/               # type errors (lab 4), test experiments (lab6/)
+├── scripts/
+│   ├── check.py            # ruff + mypy + pytest (+ coverage)
+│   ├── lab6_coverage.py    # coverage reports and experiments of lab 6
+│   └── stdlib_coverage.py  # coverage without third-party packages
 ├── data/
 │   ├── input.csv           # sample operations (lab 3)
 │   ├── bank_accounts.csv   # input of the importer (lab 5)
@@ -285,14 +316,19 @@ ProfPython/
 │   ├── test_data_processor.py  # tests of data_processor (lab 2)
 │   ├── test_stream_processor.py  # tests of stream_processor (lab 3)
 │   ├── test_bank_domain.py # tests of bank_domain (lab 4)
-│   └── test_reliable_importer.py  # tests of reliable_importer (lab 5)
+│   ├── test_reliable_importer.py  # tests of reliable_importer (lab 5)
+│   ├── conftest.py         # shared fixtures (lab 6)
+│   ├── support.py          # type aliases and constants for tests
+│   ├── unit/               # unit tests (lab 6)
+│   └── integration/        # integration tests (lab 6)
 └── reports/
     ├── Lab_01_report.docx  # laboratory work 1 report
     ├── Lab_01_screenshots/
     ├── Lab_02_report.docx  # laboratory work 2 report
     ├── Lab_03_report.docx  # laboratory work 3 report
     ├── Lab_04_report.docx  # laboratory work 4 report
-    └── Lab_05_report.docx  # laboratory work 5 report
+    ├── Lab_05_report.docx  # laboratory work 5 report
+    └── Lab_06_report.docx  # laboratory work 6 report
 ```
 
 ## Author
