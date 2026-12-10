@@ -1,0 +1,17 @@
+account_number,client,balance,operation,amount
+UA00000001,Olena Kovalenko,12500.00,deposit,1500.00
+UA00000002,Taras Melnyk,850.50,withdraw,300.00
+UA00000003,Iryna Bondar,43200.00,withdraw,10000.00
+UA0000004,Andrii Shevchuk,5000.00,deposit,250.00
+UA00000005,,7300.00,deposit,700.00
+UA00000006,Mariia Tkachenko,-150.00,deposit,500.00
+UA00000007,Dmytro Kravets,2100.00,transfer,100.00
+UA00000008,Sofiia Lysenko,980.00,withdraw,1200.00
+UA00000009,Bohdan Savchuk,15000.00,deposit,abc
+UA00000010,Kateryna Moroz,640.25,withdraw,0
+UA00000011,Yurii Polishchuk,3150.00,deposit,849.99
+UA00000012,Nataliia Hnatiuk,27800.00,withdraw,7800.00
+UA00000013,Roman Oliinyk,410.00,deposit,90.00
+UA00000014,Viktoriia Rudenko,99000.00,withdraw,2500000.00
+UA00000015,Serhii Boiko,1250.75,withdraw,1250.75
+UA00000016,Oksana Zinchenko,560.00,DEPOSIT,40.00
