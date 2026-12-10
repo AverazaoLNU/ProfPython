@@ -169,6 +169,38 @@ python -m mypy --strict examples/type_errors_fixed.py   # success
 python scripts/check.py             # ruff + mypy --strict + pytest
 ```
 
+## Laboratory work 5: reliable importer
+
+Package `reliable_importer` imports bank operations
+(`account_number, client, balance, operation, amount`), validates them and
+exports valid records to JSON:
+
+- custom exception hierarchy (`ApplicationError` -> `ConfigurationError`,
+  `DataError` -> `DataImportError`, `RecordValidationError`, `DataExportError`)
+  and exception chaining (`raise ... from error`);
+- YAML configuration (`config.yaml`) with fail-fast validation, schema version
+  and environment-variable overrides (`BANK_IMPORTER_SKIP_INVALID`,
+  `BANK_IMPORTER_LOG_LEVEL`, `BANK_IMPORTER_INPUT`, `BANK_IMPORTER_OUTPUT`);
+- streaming readers for CSV, JSON Lines, JSON and YAML behind one `Importer`
+  Protocol, format chosen by extension, transparent `.gz` support;
+- strict mode (first invalid record stops the import) and tolerant mode
+  (invalid records are logged, counted and written to `output/errors.csv`);
+- a withdrawal may not make the balance negative; amount limit from lab 1;
+- atomic export: `<name>.tmp` -> replace, backup of the previous result,
+  the temporary file is removed on any error;
+- logging to console and a rotating file `logs/importer.log`; account numbers
+  and client names are masked (`UA****0001`, `O. K.`).
+
+```bash
+python -m pip install -e ".[dev]"            # installs PyYAML
+python -m reliable_importer                 # or: bank-importer (tolerant mode)
+bank-importer --strict                      # stop at the first invalid record
+python -m reliable_importer.experiments     # experiments, about 1 minute
+```
+
+Exit codes: 0 success, 1 data error, 2 configuration error,
+3 invalid record in strict mode, 70 unexpected error.
+
 ## Tests and checks
 
 ```bash
@@ -182,6 +214,7 @@ python -m ruff check src tests
 ```text
 ProfPython/
 ├── pyproject.toml          # project metadata and build configuration
+├── config.yaml             # configuration of the importer (lab 5)
 ├── README.md
 ├── .gitignore
 ├── src/
@@ -215,36 +248,51 @@ ProfPython/
 │   │   ├── generate.py     # large test data sets
 │   │   ├── experiment.py   # eager vs lazy experiment
 │   │   └── main.py         # entry point
-│   └── bank_domain/        # laboratory work 4
-│       ├── value_objects.py    # Money, AccountNumber (frozen)
-│       ├── models.py       # Customer, Transaction, Account, CurrentAccount, SavingsAccount
-│       ├── policies.py     # interest strategies
-│       ├── protocols.py    # Notifier, Clock, Identifiable
-│       ├── notifiers.py    # concrete notifiers and clocks
-│       ├── repositories.py # Repository ABC, generic InMemoryRepository
-│       ├── factory.py      # account factory
-│       ├── dto.py          # TypedDict payloads
-│       ├── generics.py     # Result[T], constrained TypeVar
-│       ├── services.py     # BankService (application layer)
-│       ├── container.py    # manual DI container
-│       ├── experiments.py  # DI and inheritance vs composition
-│       └── main.py         # demo scenario
+│   ├── bank_domain/        # laboratory work 4
+│   │   ├── value_objects.py    # Money, AccountNumber (frozen)
+│   │   ├── models.py       # Customer, Transaction, Account, CurrentAccount, SavingsAccount
+│   │   ├── policies.py     # interest strategies
+│   │   ├── protocols.py    # Notifier, Clock, Identifiable
+│   │   ├── notifiers.py    # concrete notifiers and clocks
+│   │   ├── repositories.py # Repository ABC, generic InMemoryRepository
+│   │   ├── factory.py      # account factory
+│   │   ├── dto.py          # TypedDict payloads
+│   │   ├── generics.py     # Result[T], constrained TypeVar
+│   │   ├── services.py     # BankService (application layer)
+│   │   ├── container.py    # manual DI container
+│   │   ├── experiments.py  # DI and inheritance vs composition
+│   │   └── main.py         # demo scenario
+│   └── reliable_importer/  # laboratory work 5
+│       ├── exceptions.py   # exception hierarchy
+│       ├── models.py       # BankRecord, Operation, masking of bank details
+│       ├── config.py       # YAML configuration, validation, env overrides
+│       ├── logging_config.py   # rotating log file, masking filter
+│       ├── utils.py        # logged_operation, retry, gzip-aware open
+│       ├── readers.py      # Importer Protocol: CSV, JSON Lines, JSON, YAML
+│       ├── validators.py   # ValidationPolicy, parse_record
+│       ├── services.py     # strict/tolerant streaming import, statistics
+│       ├── exporters.py    # JSON/JSON Lines export, atomic output, error CSV
+│       ├── experiments.py  # experiments 1-5
+│       └── main.py         # entry point
 ├── examples/               # type errors for the lab 4 experiment
 ├── scripts/check.py        # ruff + mypy + pytest
 ├── data/
 │   ├── input.csv           # sample operations (lab 3)
+│   ├── bank_accounts.csv   # input of the importer (lab 5)
 │   └── branches/           # several CSV files in sub-folders
 ├── tests/
 │   ├── test_services.py    # tests of bank_manager (lab 1)
 │   ├── test_data_processor.py  # tests of data_processor (lab 2)
 │   ├── test_stream_processor.py  # tests of stream_processor (lab 3)
-│   └── test_bank_domain.py # tests of bank_domain (lab 4)
+│   ├── test_bank_domain.py # tests of bank_domain (lab 4)
+│   └── test_reliable_importer.py  # tests of reliable_importer (lab 5)
 └── reports/
     ├── Lab_01_report.docx  # laboratory work 1 report
     ├── Lab_01_screenshots/
     ├── Lab_02_report.docx  # laboratory work 2 report
     ├── Lab_03_report.docx  # laboratory work 3 report
-    └── Lab_04_report.docx  # laboratory work 4 report
+    ├── Lab_04_report.docx  # laboratory work 4 report
+    └── Lab_05_report.docx  # laboratory work 5 report
 ```
 
 ## Author
