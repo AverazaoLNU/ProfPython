@@ -17,6 +17,7 @@ processing:
   allowed_operations: [deposit, withdraw]
   max_amount: 1000000.00       # same limit as in laboratory work 1
   min_balance: 0.00            # balance before and after the operation
+  currency: UAH                # UAH, USD or EUR; written to every exported record
 
 logging:
   level: INFO

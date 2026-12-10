@@ -91,8 +91,11 @@ def open_text(
     compress overrides the check of the extension (a temporary file of
     result.json.gz is named result.json.gz.tmp but must be compressed too).
     """
+    # reading with utf-8-sig also accepts files that Excel saved with a BOM
+    # (found by lab 6 tests); writing stays plain utf-8
+    encoding = "utf-8-sig" if mode == "r" else "utf-8"
     if is_gzip(path) if compress is None else compress:
         # the caller closes the returned wrapper (it is used in a with block)
         binary = gzip.GzipFile(path, mode + "b")
-        return io.TextIOWrapper(binary, encoding="utf-8", newline=newline)
-    return path.open(mode, encoding="utf-8", newline=newline)
+        return io.TextIOWrapper(binary, encoding=encoding, newline=newline)
+    return path.open(mode, encoding=encoding, newline=newline)

@@ -27,6 +27,7 @@ class BankRecord:
     balance: Decimal
     operation: Operation
     amount: Decimal
+    currency: str = "UAH"
 
     @property
     def new_balance(self) -> Decimal:
@@ -43,6 +44,7 @@ class BankRecord:
             "operation": self.operation.value,
             "amount": self.amount,
             "new_balance": self.new_balance,
+            "currency": self.currency,
         }
 
 

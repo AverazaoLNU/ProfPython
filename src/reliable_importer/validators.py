@@ -25,6 +25,7 @@ class ValidationPolicy:
     allowed_operations: frozenset[Operation] = frozenset(Operation)
     max_amount: Decimal = MAX_OPERATION_AMOUNT
     min_balance: Decimal = MIN_BALANCE
+    currency: str = "UAH"
 
     @classmethod
     def from_config(cls, processing: ProcessingConfig) -> "ValidationPolicy":
@@ -32,6 +33,7 @@ class ValidationPolicy:
             allowed_operations=processing.allowed_operations,
             max_amount=processing.max_amount,
             min_balance=processing.min_balance,
+            currency=processing.currency,
         )
 
 
@@ -137,7 +139,9 @@ def parse_record(
             field="amount",
         )
 
-    record = BankRecord(account_number, client, balance, operation, amount)
+    record = BankRecord(
+        account_number, client, balance, operation, amount, policy.currency
+    )
     if record.new_balance < policy.min_balance:
         raise RecordValidationError(
             "withdrawal would make the balance negative",

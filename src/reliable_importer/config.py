@@ -18,6 +18,7 @@ SCHEMA_VERSION = 1
 INPUT_FORMATS = ("auto", "csv", "json", "jsonl", "yaml")
 OUTPUT_FORMATS = ("auto", "json", "jsonl")
 LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+SUPPORTED_CURRENCIES = ("UAH", "USD", "EUR")
 ENV_PREFIX = "BANK_IMPORTER_"
 
 
@@ -42,6 +43,7 @@ class ProcessingConfig:
     allowed_operations: frozenset[Operation] = frozenset(Operation)
     max_amount: Decimal = MAX_OPERATION_AMOUNT
     min_balance: Decimal = MIN_BALANCE
+    currency: str = "UAH"
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,6 +144,7 @@ def _build_config(raw: Mapping[str, Any]) -> AppConfig:
                 min_balance=_decimal(
                     processing_raw.get("min_balance", MIN_BALANCE), "min_balance"
                 ),
+                currency=str(processing_raw.get("currency", "UAH")).upper(),
             ),
             logging=LoggingConfig(
                 level=str(logging_raw.get("level", "INFO")).upper(),
@@ -174,6 +177,9 @@ def apply_env_overrides(config: AppConfig, environ: Mapping[str, str]) -> AppCon
     if (value := environ.get(ENV_PREFIX + "SKIP_INVALID")) is not None:
         processing = replace(config.processing, skip_invalid=_parse_bool(value))
         config = replace(config, processing=processing)
+    if (value := environ.get(ENV_PREFIX + "CURRENCY")) is not None:
+        processing = replace(config.processing, currency=value.strip().upper())
+        config = replace(config, processing=processing)
     if (value := environ.get(ENV_PREFIX + "LOG_LEVEL")) is not None:
         config = replace(config, logging=replace(config.logging, level=value.upper()))
     return config
@@ -197,6 +203,11 @@ def validate_config(config: AppConfig, *, check_input: bool = True) -> None:
         raise ConfigurationError(
             f"max_amount must be in (0, {MAX_OPERATION_AMOUNT}], "
             f"got {processing.max_amount}"
+        )
+    if processing.currency not in SUPPORTED_CURRENCIES:
+        raise ConfigurationError(
+            f"Unsupported currency '{processing.currency}', "
+            f"expected one of {', '.join(SUPPORTED_CURRENCIES)}"
         )
     if processing.min_balance < 0:
         raise ConfigurationError("min_balance must not be negative")
