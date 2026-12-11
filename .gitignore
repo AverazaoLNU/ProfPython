@@ -41,3 +41,7 @@ logs/
 # Laboratory work 6: coverage results (regenerate with scripts/lab6_coverage.py)
 coverage_output/
 htmlcov_stdlib/
+
+# Laboratory work 7: SQLite databases (created by bank-db / tests)
+*.db
+*.db-journal
