@@ -37,7 +37,10 @@ def _enable_foreign_keys(dbapi_connection: Any, _record: Any) -> None:
 
 
 def make_engine(url: str | None = None, *, echo: bool = False) -> Engine:
-    engine = create_engine(url or database_url(), echo=echo)
+    url = url or database_url()
+    # the web server (lab 8) uses sessions from a thread pool
+    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
+    engine = create_engine(url, echo=echo, connect_args=connect_args)
     if engine.dialect.name == "sqlite":
         event.listen(engine, "connect", _enable_foreign_keys)
     return engine

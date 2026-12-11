@@ -146,6 +146,34 @@ class AccountRepository(SqlAlchemyRepository[Account]):
             query = query.join(Client).where(Client.name.ilike(f"%{client_name}%"))
         return list(self.session.scalars(query.order_by(Account.number)))
 
+    def search(
+        self,
+        *,
+        client_id: int | None = None,
+        account_type: str | None = None,
+        min_balance: Decimal | None = None,
+        number_prefix: str | None = None,
+        order_by: str = "id",
+        descending: bool = False,
+        page: int = 1,
+        size: int = 10,
+    ) -> Page[Account]:
+        """Filters + sorting + pagination in one query (used by the REST API)."""
+        query = select(Account)
+        if client_id is not None:
+            query = query.where(Account.client_id == client_id)
+        if account_type is not None:
+            query = query.where(Account.account_type == account_type)
+        if min_balance is not None:
+            query = query.where(Account.balance_cents >= to_cents(min_balance))
+        if number_prefix:
+            query = query.where(Account.number.startswith(number_prefix.upper()))
+        total = self.session.scalar(select(func.count()).select_from(query.subquery()))
+        ordered = self._ordered(query, order_by, descending)
+        window = ordered.offset((page - 1) * size).limit(size)
+        items = list(self.session.scalars(window))
+        return Page(items, total or 0, page, size)
+
     def total_funds(self) -> Decimal:
         cents = self.session.scalar(
             select(func.coalesce(func.sum(Account.balance_cents), 0))
