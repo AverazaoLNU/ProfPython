@@ -227,6 +227,27 @@ Experiments (weak vs strong tests, coverage without assertions, branch
 coverage, mock vs fake, flaky test, `tmp_path` isolation) are in
 `examples/lab6`.
 
+## Laboratory work 7: database (SQLite, SQLAlchemy, Alembic)
+
+Package `bank_db` keeps clients, accounts and transactions in SQLite:
+
+- ORM models `Client` 1-* `Account` 1-* `Transaction` (money as integer cents),
+  constraints PRIMARY KEY, FOREIGN KEY ... ON DELETE CASCADE, UNIQUE, CHECK
+  (`balance_cents >= 0`), `PRAGMA foreign_keys = ON` for every connection;
+- Repository Pattern (generic repository with pagination and sorting,
+  filters, JOIN, COUNT/SUM/AVG/MIN/MAX + GROUP BY) and Unit of Work;
+- service layer with the operations of lab 1, CRUD, history and the atomic
+  `transfer_money()` (commit of everything or rollback of everything);
+- direct DB-API (`sqlite3`) parameterized search by account number;
+- Alembic migrations: `0001` creates the tables, `0002` adds `account_type`.
+
+```bash
+python -m pip install -e ".[dev]"     # SQLAlchemy, Alembic
+alembic upgrade head                  # migrate data/bank.db (or bank-db migrate)
+bank-db demo                          # demo scenario on data/bank.db
+python -m pytest tests/database -v    # integration tests on a temporary database
+```
+
 ## Tests and checks
 
 ```bash
@@ -241,6 +262,8 @@ python -m ruff check src tests
 ProfPython/
 ├── pyproject.toml          # project metadata and build configuration
 ├── config.yaml             # configuration of the importer (lab 5)
+├── alembic.ini             # Alembic configuration (lab 7)
+├── migrations/             # Alembic environment and revisions 0001, 0002
 ├── README.md
 ├── .gitignore
 ├── src/
@@ -289,6 +312,15 @@ ProfPython/
 │   │   ├── gateway.py      # async payment gateway, AsyncWithdrawalService
 │   │   ├── experiments.py  # DI and inheritance vs composition
 │   │   └── main.py         # demo scenario
+│   ├── bank_db/            # laboratory work 7
+│   │   ├── database.py     # engine, session factory, Base, PRAGMA foreign_keys
+│   │   ├── models.py       # Client, Account, Transaction
+│   │   ├── repositories.py # generic + client/account/transaction repositories
+│   │   ├── unit_of_work.py # one session = one transaction
+│   │   ├── services.py     # CRUD, operations, transfer_money()
+│   │   ├── dbapi.py        # sqlite3: parameterized query
+│   │   ├── migrations.py   # alembic upgrade/downgrade from Python
+│   │   └── main.py         # bank-db demo
 │   └── reliable_importer/  # laboratory work 5
 │       ├── exceptions.py   # exception hierarchy
 │       ├── models.py       # BankRecord, Operation, masking of bank details
@@ -320,7 +352,8 @@ ProfPython/
 │   ├── conftest.py         # shared fixtures (lab 6)
 │   ├── support.py          # type aliases and constants for tests
 │   ├── unit/               # unit tests (lab 6)
-│   └── integration/        # integration tests (lab 6)
+│   ├── integration/        # integration tests (lab 6)
+│   └── database/           # database integration tests (lab 7)
 └── reports/
     ├── Lab_01_report.docx  # laboratory work 1 report
     ├── Lab_01_screenshots/
@@ -328,7 +361,8 @@ ProfPython/
     ├── Lab_03_report.docx  # laboratory work 3 report
     ├── Lab_04_report.docx  # laboratory work 4 report
     ├── Lab_05_report.docx  # laboratory work 5 report
-    └── Lab_06_report.docx  # laboratory work 6 report
+    ├── Lab_06_report.docx  # laboratory work 6 report
+    └── Lab_07_report.docx  # laboratory work 7 report
 ```
 
 ## Author
