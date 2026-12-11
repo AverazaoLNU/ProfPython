@@ -248,6 +248,34 @@ bank-db demo                          # demo scenario on data/bank.db
 python -m pytest tests/database -v    # integration tests on a temporary database
 ```
 
+## Laboratory work 8: REST API and asynchronous programming
+
+Package `bank_api` is a FastAPI service over the database layer of lab 7:
+
+- resources `clients`, `accounts`, `transactions`, `transfers`; endpoints
+  `POST /clients`, `POST /accounts`, `GET /accounts/{id}`,
+  `GET /accounts/{id}/transactions`, `POST /accounts/{id}/deposit`,
+  `POST /accounts/{id}/withdraw`, `POST /transfers` (atomic), plus GET lists
+  with query parameters (filters, sorting, pagination), PATCH and DELETE;
+- Pydantic schemas with validation (account number, amounts with two
+  decimals, different accounts in a transfer), structured errors
+  `{"error": {"code", "message"}}` with 400/404/409, 422 for invalid input;
+- `POST /accounts/batch` and `bank-api client`: balances and history of
+  several accounts concurrently through `httpx.AsyncClient`
+  (`asyncio.Task` + `gather`, `Semaphore`, timeout, retry with exponential
+  backoff); one shared AsyncClient is created in the lifespan of the app.
+
+```bash
+python -m pip install -e ".[dev]"            # FastAPI, Uvicorn, HTTPX, pytest-asyncio
+uvicorn bank_api.api:app --reload            # or: bank-api serve; docs at /docs
+bank-api client --ids 1 2 3 --concurrency 3  # async client against the server
+python -m pytest tests/api -v                # API tests on a temporary database
+```
+
+Settings (environment): `BANK_DB_URL`, `BANK_API_SELF_URL`,
+`BANK_API_HTTP_TIMEOUT`, `BANK_API_BATCH_TIMEOUT`, `BANK_API_RETRIES`,
+`BANK_API_BACKOFF`, `BANK_API_CONCURRENCY`.
+
 ## Tests and checks
 
 ```bash
@@ -312,6 +340,13 @@ ProfPython/
 │   │   ├── gateway.py      # async payment gateway, AsyncWithdrawalService
 │   │   ├── experiments.py  # DI and inheritance vs composition
 │   │   └── main.py         # demo scenario
+│   ├── bank_api/           # laboratory work 8
+│   │   ├── api.py          # FastAPI application, endpoints, error handlers
+│   │   ├── schemas.py      # Pydantic request/response models
+│   │   ├── services.py     # REST ids -> lab 7 service layer
+│   │   ├── external_api.py # httpx.AsyncClient, Semaphore, timeout, retry
+│   │   ├── config.py       # settings from environment variables
+│   │   └── main.py         # bank-api serve | client
 │   ├── bank_db/            # laboratory work 7
 │   │   ├── database.py     # engine, session factory, Base, PRAGMA foreign_keys
 │   │   ├── models.py       # Client, Account, Transaction
@@ -353,7 +388,8 @@ ProfPython/
 │   ├── support.py          # type aliases and constants for tests
 │   ├── unit/               # unit tests (lab 6)
 │   ├── integration/        # integration tests (lab 6)
-│   └── database/           # database integration tests (lab 7)
+│   ├── database/           # database integration tests (lab 7)
+│   └── api/                # REST API tests (lab 8)
 └── reports/
     ├── Lab_01_report.docx  # laboratory work 1 report
     ├── Lab_01_screenshots/
@@ -362,7 +398,8 @@ ProfPython/
     ├── Lab_04_report.docx  # laboratory work 4 report
     ├── Lab_05_report.docx  # laboratory work 5 report
     ├── Lab_06_report.docx  # laboratory work 6 report
-    └── Lab_07_report.docx  # laboratory work 7 report
+    ├── Lab_07_report.docx  # laboratory work 7 report
+    └── Lab_08_report.docx  # laboratory work 8 report
 ```
 
 ## Author
